@@ -1,0 +1,20 @@
+{
+  "domain": "divoom_ble",
+  "name": "Divoom TimeBox BLE",
+  "codeowners": [
+    "@jackpott-tech"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth"
+  ],
+  "after_dependencies": [
+    "esphome"
+  ],
+  "documentation": "https://github.com/jackpott-tech/home-assistant-divoom-timebox-ble",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "version": "1.4.0",
+  "issue_tracker": "https://github.com/jackpott-tech/home-assistant-divoom-timebox-ble/issues"
+}

@@ -1,0 +1,179 @@
+blueprint:
+  name: Divoom TimeBox – Infotafel
+  description: >-
+    Messwerte erscheinen in einem Durchlauf. Die Rückkehr zur internen Uhr ist optional.
+    Die Farbe der Uhr erinnert bis einschließlich Abholtag an die nächste passende Tonne.
+    Bei gleichzeitigem Termin gilt die Reihenfolge Blau, Gelb, Schwarz.
+    Benötigt Divoom TimeBox BLE ab 1.4.0.
+  domain: automation
+  input:
+    display:
+      name: TimeBox – Modus
+      selector:
+        entity:
+          filter: {domain: select, integration: divoom_ble}
+    outside:
+      name: Außentemperatur in °C
+      selector:
+        entity:
+          filter: {domain: sensor, device_class: temperature}
+    calendar_id:
+      name: Abfallkalender
+      description: Die Titel der Abholungen enthalten „blau“, „gelb“ oder „schwarz“.
+      selector:
+        entity:
+          filter: {domain: calendar}
+    timing:
+      name: Anzeige und Zeitplan
+      icon: mdi:clock-outline
+      input:
+        interval:
+          name: Messwerte prüfen
+          default: "0"
+          selector:
+            select:
+              options:
+                - {label: Zur vollen Stunde, value: "0"}
+                - {label: Jede Minute, value: "/1"}
+                - {label: Alle 2 Minuten, value: "/2"}
+                - {label: Alle 5 Minuten, value: "/5"}
+                - {label: Alle 10 Minuten, value: "/10"}
+                - {label: Alle 15 Minuten, value: "/15"}
+                - {label: Alle 30 Minuten, value: "/30"}
+        seconds:
+          name: Abstand zwischen den Messwerten
+          default: 30
+          selector:
+            number: {min: 2, max: 30, step: 1, unit_of_measurement: s}
+        local_loop:
+          name: Lokale Endlosschleife auf der TimeBox
+          description: >-
+            Die Box wechselt die Bilder selbst, ohne Bluetooth-Verbindung. Home Assistant prüft
+            nur zum eingestellten Zeitpunkt und überträgt geänderte Anzeigen. Bei 30 Sekunden
+            bis zu 6 Messwerte. Während der Schleife wird die Uhr nicht eingeblendet. Bei
+            anstehender Abholung erhalten die Kürzel die Tonnenfarbe. Rückkehr zur Uhr ausschalten.
+          default: false
+          selector:
+            boolean: {}
+        restore:
+          name: Nach dem letzten Wert zur Uhr zurückschalten
+          description: Bei Aus sendet Home Assistant nach dem letzten Bild nichts mehr. Die Box bestimmt dessen Anzeigedauer.
+          default: false
+          selector:
+            boolean: {}
+        respect_manual:
+          name: Bei manuell gewähltem Licht, Aus oder Temperatur pausieren
+          description: Zum Fortsetzen den Modus Uhr auswählen.
+          default: true
+          selector:
+            boolean: {}
+        accent:
+          name: Farbe des °C-Symbols
+          default: [0, 200, 255]
+          selector:
+            color_rgb: {}
+    waste:
+      name: Müllabholung und Uhrfarben
+      icon: mdi:delete-clock
+      input:
+        lead:
+          name: Vorlauf bis zur Abholung
+          description: Ab Mitternacht am ersten Erinnerungstag bis zum Ende des Abholtages.
+          default: 2
+          selector:
+            number: {min: 0, max: 14, step: 1, unit_of_measurement: Tage}
+        normal:
+          name: Uhr ohne Abholung
+          default: [255, 255, 255]
+          selector:
+            color_rgb: {}
+        blau:
+          name: Blaue Tonne
+          default: [0, 0, 255]
+          selector:
+            color_rgb: {}
+        gelb:
+          name: Gelbe Tonne
+          default: [255, 210, 0]
+          selector:
+            color_rgb: {}
+        schwarz:
+          name: Schwarze Tonne (standardmäßig grün)
+          default: [0, 255, 0]
+          selector:
+            color_rgb: {}
+    more:
+      name: Weitere Messwerte
+      icon: mdi:plus-box-multiple-outline
+      input:
+        extra:
+          name: Messwert hinzufügen
+          description: >-
+            Sensoren oder Alarmanlagen in der gewünschten Reihenfolge hinzufügen. Alarmstatus ist eine Momentaufnahme, kein Live-Alarm. AN = scharf, AUS = unscharf, !!! = ausgelöst, --- = Übergang, ? = unbekannt. Bis 3 Ziffern,
+            maximal eine Nachkommastelle. Werte außerhalb ±999 werden übersprungen.
+            Zeit für alle Anzeigen und Bluetooth-Übertragungen im Intervall einplanen.
+          default: []
+          selector:
+            object:
+              multiple: true
+              label_field: label
+              description_field: sensor
+              fields:
+                sensor:
+                  label: Sensor oder Alarmanlage
+                  required: true
+                  selector:
+                    entity:
+                      filter: {domain: [sensor, alarm_control_panel]}
+                label:
+                  label: Kürzel (z. B. IN, PV, RH, bis 3 Zeichen)
+                  required: true
+                  selector:
+                    text: {}
+                color:
+                  label: Farbe des Kürzels
+                  default: [0, 200, 255]
+                  selector:
+                    color_rgb: {}
+triggers:
+  - trigger: time_pattern
+    minutes: !input interval
+    seconds: 0
+    id: plan
+  - trigger: event
+    event_type: divoom_ble_refresh
+    event_data:
+      display: !input display
+    id: refresh
+  - trigger: state
+    entity_id: !input display
+    attribute: funkstatus
+    from: "offline"
+    to: "online"
+    id: recovery
+variables:
+  box: !input display
+conditions:
+  - condition: template
+    value_template: "{{ states(box) != 'unavailable' }}"
+actions:
+  - action: divoom_ble.infoboard
+    data:
+      display: !input display
+      outside: !input outside
+      calendar_id: !input calendar_id
+      seconds: !input seconds
+      lead: !input lead
+      normal: !input normal
+      blau: !input blau
+      gelb: !input gelb
+      schwarz: !input schwarz
+      accent: !input accent
+      respect_manual: !input respect_manual
+      extra: !input extra
+      local_loop: !input local_loop
+      restore: !input restore
+      force: "{{ trigger is defined and trigger.id | default('') == 'refresh' }}"
+      recovery: "{{ trigger is defined and trigger.id | default('') == 'recovery' }}"
+mode: single
+max_exceeded: silent

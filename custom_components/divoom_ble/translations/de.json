@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Divoom TimeBox BLE",
+        "data": {
+          "route": "TimeBox und Bluetooth-Proxy"
+        }
+      }
+    },
+    "abort": {
+      "no_devices_found": "Keine TimeBox-light an einem aktiven ESPHome-Proxy gefunden.",
+      "already_configured": "Bereits eingerichtet."
+    }
+  }
+}

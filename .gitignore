@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.*_cache/
+.env*
+*.log
+*.zip
+Backup*/
+.storage/
+secrets.yaml
+configuration.yaml
+automations.yaml
+automation-*.json
+.DS_Store

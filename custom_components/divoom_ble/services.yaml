@@ -1,0 +1,106 @@
+infoboard:
+  name: Infotafel anzeigen
+  description: Zeigt externe Messwerte mit optionaler Rückkehr zur Uhr in der Farbe der Müllabholung.
+  fields:
+    display:
+      name: TimeBox-Modus
+      required: true
+      selector:
+        entity:
+          filter: {domain: select, integration: divoom_ble}
+    outside:
+      name: Außentemperatur in °C
+      required: true
+      selector:
+        entity:
+          filter: {domain: sensor, device_class: temperature}
+    calendar_id:
+      name: Abfallkalender
+      required: true
+      selector:
+        entity:
+          filter: {domain: calendar}
+    seconds:
+      name: Sekunden je Anzeige
+      default: 30
+      selector:
+        number: {min: 2, max: 30, step: 1}
+    lead:
+      name: Tage vor der Abholung
+      default: 2
+      selector:
+        number: {min: 0, max: 14, step: 1}
+    normal:
+      name: Normale Uhrfarbe
+      default: [255, 255, 255]
+      selector:
+        color_rgb: {}
+    blau:
+      name: Blaue Tonne
+      default: [0, 0, 255]
+      selector:
+        color_rgb: {}
+    gelb:
+      name: Gelbe Tonne
+      default: [255, 210, 0]
+      selector:
+        color_rgb: {}
+    schwarz:
+      name: Schwarze Tonne
+      default: [0, 255, 0]
+      selector:
+        color_rgb: {}
+    accent:
+      name: Farbe für °C
+      default: [0, 200, 255]
+      selector:
+        color_rgb: {}
+    force:
+      name: Erneut senden, auch bei unveränderten Werten
+      default: false
+      selector:
+        boolean: {}
+    local_loop:
+      name: Lokale Endlosschleife
+      default: false
+      selector:
+        boolean: {}
+    restore:
+      name: Nach dem letzten Wert zur Uhr zurückschalten
+      default: false
+      selector:
+        boolean: {}
+    recovery:
+      name: Nur Zeit und aktuelle Uhrfarbe abgleichen
+      default: false
+      selector:
+        boolean: {}
+    respect_manual:
+      name: Manuelle Auswahl respektieren
+      default: true
+      selector:
+        boolean: {}
+    extra:
+      name: Weitere Messwerte
+      default: []
+      selector:
+        object:
+          multiple: true
+          label_field: label
+          fields:
+            sensor:
+              label: Sensor oder Alarmanlage
+              required: true
+              selector:
+                entity:
+                  filter: {domain: [sensor, alarm_control_panel]}
+            label:
+              label: Kürzel
+              required: true
+              selector:
+                text: {}
+            color:
+              label: Farbe
+              default: [0, 200, 255]
+              selector:
+                color_rgb: {}
